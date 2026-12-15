@@ -221,10 +221,19 @@ aside h1 span{color:#70edff}
 #ko .tree{max-height:80vh}
 #ko .round h3{position:sticky;top:0;background:#071e40;padding:8px;z-index:1}
 @media print{#overall .scroll,#ko .tree{max-height:none;overflow:visible}#overall .rank,#ranking .rank{min-width:0;font-size:10px}#overall .rank thead th{color:black;position:static}#overall tr{break-inside:avoid}}
+</style><style>
+#drafts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+#drafts button{padding:9px 13px;overflow-wrap:anywhere}
+#drafts button[aria-pressed=true]{background:#072b57;color:white}
+#addPool{background:#daf3ff;color:#005699;border:none}
+#removePool{color:#a63146;font-size:13px;border:0}
+#registration h3{font-size:16px;margin:0}
+#registration input[readonly]{background:#edf4fa}
+#registration #slots input{margin:0 0 6px;min-width:0}
 </style><header><nav><button id="brand" aria-label="POOLS · Esgrima" title="En garde…" onclick="salute()"><img class="mark" alt="" width="48" height="48">POOLS</button><output id="egg" hidden></output><button onclick="startNew()">＋ Nuevo torneo</button></nav></header>
 <dialog id="archive"><div class=row><h2>Historial</h2><button onclick="el('archive').close()">Cerrar</button></div><p>Selecciona un pool para continuar. Los datos se guardan en este navegador.</p><div id="savedList"></div></dialog>
 <main id="setup" hidden><section>
-<aside><div><small>ESGRIMA &nbsp; / &nbsp; GUATEMALA</small><h1>Nuevo<br><span>torneo</span></h1></div><div id="duel">
+<aside><div><small>ESGRIMA &nbsp; / &nbsp; GUATEMALA</small><h1 id="setupTitle">Nuevo<br><span>torneo</span></h1></div><div id="duel">
 <svg viewBox="0 0 680 326" role="img" aria-label="Dos esgrimistas en un asalto animado">
 <defs>
 <linearGradient id="silk"><stop stop-color="#7c9bc6"/><stop offset=".35" stop-color="#c9dcf3"/><stop offset=".78" stop-color="#ffffff"/><stop offset="1" stop-color="#c7e5ff"/></linearGradient>
@@ -239,13 +248,17 @@ aside h1 span{color:#70edff}
 <path d="M340 265V303M90 265L48 303M590 265L632 303" stroke="#99d8ff" opacity=".55" stroke-width="3"/>
 <g id="fighters"></g></svg>
 </div><div class="totals"><div><b id="num">00</b><small>PARTICIPANTES</small></div><div><b id="fixtures">0</b><small>ENCUENTROS</small></div></div></aside>
-<form id="registration"><div class=row><h2>Inscripción</h2><button type=button onclick="archive()">Historial</button></div><p>Ingresa al menos dos nombres. Deja libres los espacios que sobren.</p><div class="fields"><label>Nombre del torneo<input id="group" maxlength="40"></label>
-<label id="qtyLabel">Pools<input id="qty" type="number" required min="1" step="1" value="1"></label>
-</div><div id="multi" hidden><label>Participantes · Uno por línea<textarea id="bulk" rows="10" placeholder="Pega aquí tu lista"></textarea></label>Se reparten en orden de inscripción, de 2 a 12 por pool.</div><div id="preview" aria-live="polite"></div><div id="slots"></div><div class=row><button type=button id="more">＋ Añadir espacio</button></div>
+<form id="registration"><div class=row><h2>Inscripción</h2><button type=button onclick="archive()">Historial</button></div><p>Arma cada pool por separado. Los participantes se quedan en el grupo que elijas.</p>
+<label>Nombre del torneo<input id="group" maxlength="40"></label>
+<div class="row"><h3>Mis pools</h3><button type="button" id="addPool" onclick="newPool()">＋ Agregar pool</button></div>
+<div id="drafts"></div>
+<label>Nombre del pool<input id="poolName" maxlength="40"></label>
+<p>De 2 a 12 participantes. Puedes pegar una lista con un nombre por línea.</p>
+<div id="slots"></div><div class="row"><button type="button" id="more">＋ Añadir espacio</button><button type="button" id="removePool">Quitar pool</button></div>
 <p id="warning" role="alert" style="color:#ac3c43"></p>
 <div class=row><button type=button id="back" onclick="render()">Volver a mis pools</button><button id="submitGroup" class=primary>Crear pool &nbsp; →</button></div></form></section></main>
 <main id="board"><div class=row><div><small>ESGRIMA &nbsp; / &nbsp; GUATEMALA</small><h1 id=title></h1><div id=info></div></div><div class="row actions"><select aria-label="Elegir pool" id=groups onchange="oldView=false;current=+this.value;render()"></select><button onclick="print()">Imprimir / PDF</button></div></div>
-<div id="tools"><button class="primary" onclick="saveNow()">Guardar</button><button onclick="archive()">Historial</button><button onclick="repeatGroup()">↻ Repetir pool</button><button onclick="startNew()">Empezar de nuevo</button><span id="saveNote" role="status"></span></div><div id="switcher"></div><article><section><div class=row><h2>Resultados</h2><span id=badge></span></div><p>Selecciona el cruce entre dos participantes para anotar el marcador.</p><div class=scroll id=matrix></div><div class=legend><span><b class=w>V</b> Victoria</span><span><b class=l>D</b> Derrota</span><span>＋ Pendiente</span></div></section>
+<div id="tools"><button onclick="createGroup(true)">＋ Agregar pool</button><button class="primary" onclick="saveNow()">Guardar</button><button onclick="archive()">Historial</button><button onclick="repeatGroup()">↻ Repetir pool</button><button onclick="startNew()">Empezar de nuevo</button><span id="saveNote" role="status"></span></div><div id="switcher"></div><article><section><div class=row><h2>Resultados</h2><span id=badge></span></div><p>Selecciona el cruce entre dos participantes para anotar el marcador.</p><div class=scroll id=matrix></div><div class=legend><span><b class=w>V</b> Victoria</span><span><b class=l>D</b> Derrota</span><span>＋ Pendiente</span></div></section>
 <section><div class=row><h2>Clasificación</h2><small id=phase></small></div><div class=scroll id=ranking></div><p>V = victorias · D = derrotas · M = asaltos · TD = tocados dados · TR = tocados recibidos.</p></section></article>
 <section><details id=details><summary id=summary></summary><p id=call></p><div id=list></div></details></section><section id=overall></section><section id=ko></section><p id=status></p></main>
 <dialog id=modal><form id=form></form></dialog>
@@ -362,7 +375,7 @@ function combined(g,replacement){
  for(let [idx,item] of pools.entries()){
  const p=item===g&&replacement?replacement:item,offset=all.names.length
  all.missing+=p.names.length*(p.names.length-1)/2-Object.keys(p.scores).length
- p.names.forEach((n,i)=>{all.names.push(n);all.sources.push([idx+1,i+1])})
+ p.names.forEach((n,i)=>{all.names.push(n);all.sources.push([p.poolLabel||String(idx+1),i+1])})
  for(const [key,s] of Object.entries(p.scores)){
  const [i,j]=key.split('-').map(Number)
  all.scores[(offset+i)+'-'+(offset+j)]=s
@@ -402,9 +415,9 @@ function overall(g,count){
  const tied=(a,k)=>!!a.m&&[rows[k-1],rows[k+1]].some(b=>b&&criteria(a,b)===0)
  let pos=1
  el('overall').innerHTML='<div class="row"><h2>Clasificación general</h2><small>'+(left?'PROVISIONAL':'ORDEN DE LAS LLAVES')+'</small></div><p>'+safe(all.title)+' · '+rows.length+' participantes · '+(left?left+' asaltos pendientes en el torneo':'Todos pasan a las llaves')+'</p><div class="scroll"><table class="rank"><thead><tr><th>Pos.</th><th>Participante</th><th>Pool</th><th>N.º local</th><th>V</th><th>D</th><th>M</th><th>V/M</th><th>TD</th><th>TR</th><th>TD−TR</th></tr></thead><tbody>'+rows.map((a,k)=>{
- const [p,num]=all.sources?.[a.i]||[1,a.i+1]
+ const [p,num]=all.sources?.[a.i]||[g.poolLabel||"1",a.i+1]
  if(!k||criteria(rows[k-1],a)!==0)pos=k+1
- return '<tr><td>'+(a.m?(left?pos:k+1):'–')+'</td><td class="name">'+safe(a.n)+(!left&&tied(a,k)&&!host.existingSeeds?' <small class="lot">Sorteo</small>':'')+'</td><td>'+p+'</td><td>'+num+'</td><td>'+a.v+'</td><td>'+(a.m-a.v)+'</td><td>'+a.m+'</td><td><b>'+decimal(a)+'</b></td><td>'+a.t+'</td><td>'+a.r+'</td><td>'+(a.d>0?'+':'')+a.d+'</td></tr>'
+ return '<tr><td>'+(a.m?(left?pos:k+1):'–')+'</td><td class="name">'+safe(a.n)+(!left&&tied(a,k)&&!host.existingSeeds?' <small class="lot">Sorteo</small>':'')+'</td><td>'+safe(String(p))+'</td><td>'+num+'</td><td>'+a.v+'</td><td>'+(a.m-a.v)+'</td><td>'+a.m+'</td><td><b>'+decimal(a)+'</b></td><td>'+a.t+'</td><td>'+a.r+'</td><td>'+(a.d>0?'+':'')+a.d+'</td></tr>'
  }).join('')+'</tbody></table></div><p>V = victorias · D = derrotas · M = asaltos · TD = tocados dados · TR = tocados recibidos.</p><p>Orden de mayor a menor por V/M, luego TD−TR y finalmente TD. '+(host.existingSeeds?'Se conservó el orden de los empates del cuadro ya iniciado.':'Los empates absolutos se ordenan por sorteo al cerrar los pools. El resultado se guarda con el torneo.')+'</p>'+(legacy?'<button onclick="oldView=!oldView;render()">'+(oldView?'Volver a las llaves globales':'Ver llaves anteriores de este pool')+'</button>':'')
  if(!legacy)oldView=false
  knockout(oldView?g:all,oldView?count:left)
@@ -532,82 +545,92 @@ function edit(i,j){
 let g=data[current],key=Math.min(i,j)+'-'+Math.max(i,j),s=g.scores[key]
 show('<h2>Asalto '+(i+1)+' vs '+(j+1)+'</h2><p>Ingresa las tocadas de cada participante.</p><div class=row>'+[i,j].map((x,k)=>'<label>'+(x+1)+' · '+safe(g.names[x])+'<input required type=number min=0 max=5 id=s'+k+' value="'+(s?s[i<j?k:1-k]:'')+'"></label>').join('')+'</div>'+(s?'<button type=button id=clear>Marcar como pendiente</button>':''),()=>{let a=+el('s0').value,b=+el('s1').value;if(a===b)return 'Indica un ganador. El marcador no puede quedar empatado.';if(!change(g,t=>t.scores[key]=i<j?[a,b]:[b,a]))return 'Se conservó el resultado anterior.'},[(i+1)+' vs '+(j+1),(j+1)+' vs '+(i+1)])
 if(s)el('clear').onclick=()=>{if(!change(g,t=>delete t.scores[key]))return;el('modal').close();render()}}
-function quantity(){return Math.max(1,Math.floor(Number(el('qty').value)||1))}
-function distribute(names,q){
- if(q>names.length/2||names.length>q*12)return []
- let start=0
- return Array.from({length:q},(_,i)=>{
- const size=Math.floor(names.length/q)+(i<names.length%q?1:0)
- const part=names.slice(start,start+size);start+=size;return part
- })
+let drafts=[],selected=0,existing=[]
+function participants(d){return d.fields.map(x=>x.trim()).filter(Boolean)}
+function createGroup(append=false){
+ existing=append?data.filter(p=>p.event===data[current].event):[]
+ if(append&&existing.some(p=>Object.keys(p.ko||{}).length||Object.keys(p.globalKO||{}).length)){
+ alert('Ya hay resultados de eliminación directa. Para conservar los cruces, agrega los pools antes de registrar el primer resultado de las llaves.');return
+ }
+ el('setup').hidden=false
+ el('board').hidden=true
+ document.querySelector('nav button:last-child').hidden=true
+ el('back').hidden=!data.length
+ el('group').value=append?existing[0].eventTitle:''
+ el('group').readOnly=append
+ el('group').placeholder='Torneo '+(1+new Set(data.map(p=>p.event)).size)
+ el('setupTitle').innerHTML=append?'Agregar<br><span>pools</span>':'Nuevo<br><span>torneo</span>'
+ drafts=[];newPool();window.scrollTo(0,0)
 }
-el('qty').oninput=update
-el('bulk').oninput=update
-function roster(){
-if(!el('multi').hidden)return el('bulk').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
-
-return Array.from(el('slots').children,x=>x.value.trim()).filter(Boolean)
+function newPool(){
+ drafts.push({label:'',fields:Array(7).fill('')})
+ choose(drafts.length-1)
+}
+function choose(i){
+ selected=i
+ const d=drafts[i]
+ el('poolName').value=d.label
+ el('poolName').placeholder='Pool '+(existing.length+i+1)
+ el('removePool').hidden=drafts.length===1
+ el('slots').replaceChildren()
+ d.fields.forEach((value,k)=>{
+ const input=document.createElement('input')
+ input.placeholder='Participante '+(k+1);input.maxLength=50
+ input.setAttribute('aria-label',input.placeholder)
+ input.value=value
+ input.oninput=()=>{d.fields[k]=input.value;update()}
+ input.onpaste=e=>{
+ const lines=e.clipboardData.getData('text').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+ if(lines.length<2)return
+ e.preventDefault()
+ if(lines.length+k>12||lines.some(x=>x.length>50)){el('warning').textContent='Admite hasta 12 participantes por pool y 50 caracteres por nombre.';return}
+ if(d.fields.slice(k,k+lines.length).some(x=>x.trim())&&!confirm('¿Reemplazar los nombres de esas casillas?'))return
+ lines.forEach((x,j)=>d.fields[k+j]=x);choose(i)
+ }
+ el('slots').append(input)
+ })
+ el('more').hidden=d.fields.length>=12
+ update()
 }
 function update(){
-let q=quantity()
-if(q>1&&el('multi').hidden){el('bulk').value=roster().join('\n');el('multi').hidden=false}
-el('slots').hidden=!el('multi').hidden
-el('more').hidden=!el('multi').hidden||el('slots').children.length>=12
-let n=roster().length,parts=distribute(roster(),q)
-const digit=String(n).padStart(2,'0')
-if(el('num').textContent!==digit&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)el('num').animate?.([{opacity:.4,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:220})
-el('num').textContent=digit
-el('preview').textContent=el('multi').hidden?'':parts.length?'Participantes por pool · '+parts.map(x=>x.length).join(' / '):'Ingresa entre '+(2*q)+' y '+(12*q)+' nombres.'
-el('fixtures').textContent=parts.reduce((sum,x)=>sum+x.length*(x.length-1)/2,0)
-el('submitGroup').textContent=q===1?'Crear pool →':'Crear '+q+' pools →'
-el('warning').textContent=''
+ const counts=drafts.map(d=>participants(d).length)
+ el('num').textContent=String(counts.reduce((a,b)=>a+b,0)).padStart(2,'0')
+ el('fixtures').textContent=counts.reduce((a,b)=>a+b*(b-1)/2,0)
+ el('drafts').innerHTML=drafts.map((d,i)=>'<button type="button" aria-pressed="'+(selected===i)+'" onclick="choose('+i+')">'+safe(d.label.trim()||'Pool '+(existing.length+i+1))+' · '+counts[i]+'</button>').join('')
+ el('submitGroup').textContent=(existing.length?'Guardar ':'Crear ')+(drafts.length===1?'pool':drafts.length+' pools')+' →'
+ el('warning').textContent=''
 }
-function addSlot(){
-let field=document.createElement('input')
-field.placeholder='Participante '+(el('slots').children.length+1)
-field.setAttribute('aria-label',field.placeholder)
-field.style.animationDelay=el("slots").children.length*35+"ms";field.maxLength=50
-field.style.margin='0 0 8px'
-el('slots').append(field)
-el('more').hidden=el('slots').children.length>=12
-return field
+el('poolName').oninput=()=>{drafts[selected].label=el('poolName').value;update()}
+el('more').onclick=()=>{drafts[selected].fields.push('');choose(selected);el('slots').lastElementChild.focus()}
+el('removePool').onclick=()=>{
+ if(drafts.length<=1)return
+ if(participants(drafts[selected]).length&&!confirm('¿Quitar este pool de la inscripción?'))return
+ drafts.splice(selected,1);choose(Math.min(selected,drafts.length-1))
 }
-el('more').onclick=()=>addSlot().focus()
-el('slots').oninput=update
-function createGroup(){
-el('setup').hidden=false
-el('board').hidden=true
-document.querySelector('nav button:last-child').hidden=true
-el('back').hidden=!data.length
-el('qty').value=1;el('multi').hidden=true;el('bulk').value='';el('slots').replaceChildren()
-for(let i=0;i<7;i++)addSlot()
-el('group').value=''
-let k=1
-while(data.some(g=>g.title==='Pool '+k))k++
-el('group').placeholder='Pool '+k
-update()
+function savePools(){
+ const base=existing[0],event=base?.event??data.length,created=base?.created||Date.now()
+ const eventTitle=el('group').value.trim()||el('group').placeholder
+ const norm=x=>x.trim().toLocaleLowerCase().normalize()
+ const used=new Set(existing.flatMap(p=>p.names.map(norm)))
+ const titles=new Set(existing.map(p=>norm(p.poolLabel||p.title.split(' · ').at(-1))))
+ const batch=[]
+ for(const [i,d] of drafts.entries()){
+ const names=participants(d),label=d.label.trim()||'Pool '+(existing.length+i+1)
+ const error=message=>{choose(i);el('warning').textContent=label+' · '+message}
+ if(names.length<2||names.length>12)return error('Ingresa entre 2 y 12 participantes.')
+ if(titles.has(norm(label)))return error('Usa otro nombre para este pool.')
+ titles.add(norm(label))
+ for(const name of names){
+ if(used.has(norm(name)))return error(name+' ya figura en el torneo. Si son personas distintas, agrega una inicial.')
+ used.add(norm(name))
+ }
+ batch.push({title:eventTitle+' · '+label,poolLabel:label,eventTitle,event,created,names,scores:{}})
+ }
+ if(base){delete base.lot;delete base.existingSeeds}
+ current=data.length;data.push(...batch)
+ oldView=false;el('details').open=true;render();window.scrollTo(0,0)
 }
-el('registration').onsubmit=e=>{
-e.preventDefault()
-let names=roster(),title=el('group').value.trim()||el('group').placeholder
-if(names.length<2)return el('warning').textContent='Necesitas al menos dos participantes.'
-if(new Set(names.map(x=>x.toLowerCase())).size!==names.length)return el('warning').textContent='Distingue los nombres repetidos con una inicial.'
-let q=quantity(),parts=distribute(names,q)
-if(!parts.length)return el('warning').textContent='Para '+q+' pools necesitas entre '+(q*2)+' y '+(q*12)+' participantes.'
-if(names.some(n=>n.length>50))return el('warning').textContent='Usa nombres de hasta 50 caracteres.'
-let prefix=el('group').value.trim(),next=1
-let batch=parts.map((names,i)=>{
-while(data.some(g=>g.title==='Pool '+next))next++
-return {title:q===1?title:prefix?prefix+' · Pool '+(i+1):'Pool '+next++,names,scores:{}}
-})
-current=data.length
-const created=Date.now(),eventTitle=prefix||(q===1?title:'Torneo '+(1+new Set(data.map(g=>g.event)).size))
-batch.forEach(g=>Object.assign(g,{event:current,eventTitle,created}))
-data.push(...batch)
-el('details').open=true
-render()
-window.scrollTo(0,0)
-}
+el('registration').onsubmit=e=>{e.preventDefault();savePools()}
 el('details').open=true
 if(data.length && !blank)render()
 else createGroup()

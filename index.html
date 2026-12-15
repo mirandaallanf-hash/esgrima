@@ -4,15 +4,15 @@
 @media(max-width:960px){article{grid-template-columns:1fr}section{padding:16px}td{height:42px}main{padding:22px 0}.name{position:sticky;left:0;background:white}td button,.diag{min-width:34px}table{font-size:13px;border-spacing:2px}.name b{display:none}}
 @media print{header,details,.actions,#status{display:none}article{display:block}section{break-inside:avoid}body{background:white}td{height:32px!important}}
 </style>
-<header><nav><strong><i>///</i>PISTA</strong><button onclick="createGroup()">＋ Nueva poule</button></nav></header>
+<header><nav><strong><i>///</i>Prototipo</strong><button onclick="createGroup()">＋ Nueva poule</button></nav></header>
 <main id="setup" hidden style="max-width:560px"><section>
-<small>ESGRIMA · FASE DE GRUPOS</small><h1>Nueva poule</h1>
+<small>ESGRIMA </small><h1>Nueva poule</h1>
 <p>Escribe al menos dos nombres. Puedes dejar espacios vacíos.</p>
-<form id="registration"><label>Nombre del grupo (opcional)<input id="group" maxlength="40"></label>
+<form id="registration"><label>Nombre del grupo<input id="group" maxlength="40"></label>
 <div id="slots"></div><div class=row><button type=button id="more">＋ Añadir espacio</button><span id="count"></span></div>
 <p id="warning" role="alert" style="color:#ac3c43"></p>
 <div class=row><button type=button id="back" onclick="render()">Volver a mis poules</button><button class=primary>Crear poule</button></div></form></section></main>
-<main id="board"><div class=row><div><small>ESGRIMA &nbsp; / &nbsp; FASE DE GRUPOS</small><h1 id=title></h1><div id=info></div></div><div class="row actions"><select aria-label="Elegir poule" id=groups onchange="current=+this.value;render()"></select><button onclick="print()">Imprimir / PDF</button></div></div>
+<main id="board"><div class=row><div><small>ESGRIMA &nbsp; / &nbsp;</small><h1 id=title></h1><div id=info></div></div><div class="row actions"><select aria-label="Elegir poule" id=groups onchange="current=+this.value;render()"></select><button onclick="print()">Imprimir / PDF</button></div></div>
 <article><section><div class=row><h2>Resultados</h2><span id=badge></span></div><p>Selecciona un cruce para registrar o corregir el marcador.</p><div class=scroll id=matrix></div><div class=legend><span><b class=w>V</b> Victoria</span><span><b class=l>D</b> Derrota</span><span>＋ Pendiente</span></div></section>
 <section><div class=row><h2>Clasificación</h2><small id=phase></small></div><div class=scroll id=ranking></div><p>V/M = victorias por encuentro · TS = tocadas dadas · TR = recibidas · IND = TS − TR</p></section></article>
 <section><details id=details><summary id=summary></summary><div id=list></div></details></section><p id=status></p></main>
